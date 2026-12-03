@@ -208,10 +208,12 @@ public final class Hoplite {
                             if (broken >= LUMBERJACK_MAX_LOGS || !seen.add(next) || !level.getBlockState(next).is(BlockTags.LOGS)) {
                                 continue;
                             }
-                            // the axe must still be the Lumberjack's Axe and survive one more point of damage
+                            // the axe must still be the Lumberjack's Axe and survive one more point of damage. Fabric's
+                            // AFTER event fires before vanilla damages the tool for the first log, so that point is
+                            // still owed: keep it in reserve (+1), or the first log's damage would break the axe.
                             ItemStack held = p.getMainHandItem();
                             if (!is(held, LUMBERJACKS_AXE)
-                                    || (held.isDamageableItem() && held.getDamageValue() + 1 >= held.getMaxDamage())) {
+                                    || (held.isDamageableItem() && held.getDamageValue() + 2 >= held.getMaxDamage())) {
                                 return;
                             }
                             // like a player breaking it: Fabric's break events (protection), drops with the tool's

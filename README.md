@@ -76,6 +76,7 @@ under `world/dimensions/minecraft/`. You don't need to set up anything else.
 Want to play without a server? `fabric/` has a **Fabric mod version** of Dueley for 26.2. It plays the same, runs only on
 the host (singleplayer, Open to LAN, Essential world hosting or a Fabric server), and players who join need no mods.
 See [`fabric/README.md`](fabric/README.md).
+The mod is currently **ahead of the plugin** (it has features the plugin doesn't have yet); see [`docs/PLUGIN_PORT_LOG.md`](docs/PLUGIN_PORT_LOG.md).
 
 ## Configuration (`plugins/Dueley/config.yml`)
 

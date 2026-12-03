@@ -2,7 +2,9 @@
 
 ## Next up
 - In-game test of the Fabric mod in singleplayer / with Essential (Tuni)
-- Full 2-player test on 26.2 (blocked: test bots only support up to 26.1)
+- Full 2-player test of the Paper plugin on 26.2 (bots now work: mineflayer with the protocol patched to 776)
+- Port Hoplitified mode to the Paper plugin
+- Use Hoplite's real recipes for Smelter's Pickaxe and Lumberjack's Axe
 
 ## Ideas
 
@@ -14,3 +16,4 @@
 - Debug command: /dueley debug timer_forward <number> <seconds|minutes> (ops)
 - Solo practice mode: /dueley solo
 - Fabric mod version in fabric/ (singleplayer, LAN, Essential; joining players need no mods)
+- Hoplitified mode (Fabric mod only so far, see docs/PLUGIN_PORT_LOG.md): seed-menu toggle, starting kit with Trapper's Shovel, craftable Smelter's Pickaxe and Lumberjack's Axe

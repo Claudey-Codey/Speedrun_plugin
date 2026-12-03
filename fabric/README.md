@@ -1,8 +1,11 @@
 # Dueley for Fabric
 
-The Fabric mod version of Dueley, for **Minecraft 26.2**. It plays exactly like the Paper plugin in the repo root
+The Fabric mod version of Dueley, for **Minecraft 26.2**. It plays like the Paper plugin in the repo root
 (see the root [`README.md`](../README.md) for how a match goes): lobby, seed menu, your own copy of the seed, one hour
 to gather gear, then a fight in a shrinking arena. Solo practice works too.
+
+The mod is currently **ahead of the plugin**: it also has the [Hoplitified mode](#hoplitified-mode-mod-only), which the
+plugin doesn't have yet (see [`docs/PLUGIN_PORT_LOG.md`](../docs/PLUGIN_PORT_LOG.md)).
 
 The mod is **server-side only**. It runs on whatever runs the world (a dedicated Fabric server, or your own game when
 you play singleplayer or host a world). Players who join need **no Dueley and no other mods**: a vanilla client works,
@@ -32,6 +35,37 @@ Pressing Esc in a singleplayer world that isn't open to others pauses the game, 
 
 A dedicated Fabric server works the same way: drop the two jars into `mods/`.
 
+## Hoplitified mode (mod only)
+
+The seed menu has a **mode toggle** in the middle of its top row. It shows the current mode: **Vanilla** (grass block,
+a normal match) or **Hoplitified** (iron pickaxe). Clicking it switches the mode for the upcoming match; it is one shared
+setting, everyone with the menu open sees the change and the lobby gets a chat line ("Alex switched the mode to
+Hoplitified."). Then pick a seed as usual: Random, Good (still with the structure compass) and Custom seeds all work, and
+the worlds are the same as in Vanilla. The mode stays as chosen for the next matches and goes back to Vanilla only when
+the server (or the singleplayer world) restarts. It is shown in the menu's "How it works" item, in `/dueley info`
+("Game mode") and next to the seed when the game starts.
+
+**Starting kit.** When the players are placed in their worlds, each one gets, in hotbar order: stone sword, stone
+pickaxe, stone axe, **Trapper's Shovel**, 64 steak and 16 oak logs (then the Good-seed compass, if any). The craftable
+Hoplite items are unlocked in their recipe book.
+
+**Hoplite items.** Special tools with a bold coloured name and a grey description. They are recognised by a hidden
+marker (`minecraft:custom_data` `{dueley_hoplite_item:"..."}`), not by their name, so renaming one in an anvil is fine.
+No custom textures.
+
+| Item | How to get it | Ability |
+|---|---|---|
+| **Trapper's Shovel** (aqua; diamond shovel, Efficiency V, Unbreaking X) | starting kit (not craftable) | Gravel mined with it always drops 1 flint |
+| **Smelter's Pickaxe** (gold; iron pickaxe) | craft: iron pickaxe + furnace (shapeless) | Mined ores drop smelted: raw iron/gold/copper (and the ore blocks themselves with Silk Touch, deepslate and nether gold ore included) become ingots; Fortune counts are kept. (Ancient debris → netherite scrap is in the list too, but an iron pickaxe can't mine ancient debris, so it never happens.) Anything else (gold nuggets, coal, sand, ...) drops normally |
+| **Lumberjack's Axe** (green; iron axe) | craft: iron axe + any log or stem (shapeless) | Breaking a log also breaks every log touching it (also diagonally, any wood type), up to 128, with normal drops. Each extra log costs 1 durability (Unbreaking applies); it stops before the axe would break. Sneak to break a single log |
+
+The recipes only work during a Hoplitified match (countdown, gather and fight); otherwise the crafting result stays
+empty. The ingredient tool may be damaged; the result is a new tool. The abilities work in survival mode wherever the
+player is (not in creative). The recipes are placeholders until we know Hoplite's real ones.
+
+They are plain vanilla data (a recipe JSON with item components in `data/dueley/recipe/`), so vanilla clients see the
+items and the recipes in their recipe book without any mod.
+
 ## Commands
 
 | Command | Who | What |
@@ -39,7 +73,7 @@ A dedicated Fabric server works the same way: drop the two jars into `mods/`.
 | `/dueley toggle_timer` | everyone | Show or hide the timer |
 | `/dueley menu` | everyone | Open the seed selection screen |
 | `/dueley solo` | everyone | Turn solo practice on or off (only when you're alone in the lobby) |
-| `/dueley info` | everyone | Show the state, seed and time left |
+| `/dueley info` | everyone | Show the state, game mode, seed and time left |
 | `/dueley stop` | admin | Abort the game and return to the lobby |
 | `/dueley time <seconds>` | admin | Set the time left in the gather phase (for testing) |
 | `/dueley debug timer_forward <number> <seconds\|minutes>` | admin | Fast-forward the gather timer or the arena border (for testing) |
@@ -87,12 +121,17 @@ cd fabric
 
 Code layout mirrors the plugin: `GameManager` (the match), `GameListener` (events), `DueleyCommand`, `world/`
 (`WorldService`, `ArenaGenerator`), `menu/` (`SeedMenu`, `MenuListener`). `mixin/` holds the few hooks Fabric API has no
-event for; all of them only act on the server.
+event for; all of them only act on the server. Mod only so far: `MatchMode` and `Hoplite` (Hoplitified mode: kit, recipe
+gate, abilities), the recipes in `src/main/resources/data/dueley/recipe/`, and `BlockMixin` (drops) /
+`ShapelessRecipeMixin` (recipe gate).
 
 ## Differences from the Paper plugin
 
-Gameplay, texts, colours, titles, sounds, timings, items, menu, commands and config are the same. These are the places
-where Fabric/vanilla works differently and the closest equivalent was used:
+Gameplay, texts, colours, titles, sounds, timings, items, menu, commands and config are the same, except for the
+**Hoplitified mode**, which only the mod has for now (the mode toggle in the menu, the "Game mode" line in
+`/dueley info`, the mode next to the seed at game start, the kit, the Hoplite items and their recipes; see
+[`docs/PLUGIN_PORT_LOG.md`](../docs/PLUGIN_PORT_LOG.md)). These are the places where Fabric/vanilla works differently
+and the closest equivalent was used:
 
 - **Config**: `config/dueley.yml` instead of `plugins/Dueley/config.yml` (same content).
 - **Admin**: op level 2 / the world's host / `dueley:admin` instead of the `dueley.admin` permission (default op).
