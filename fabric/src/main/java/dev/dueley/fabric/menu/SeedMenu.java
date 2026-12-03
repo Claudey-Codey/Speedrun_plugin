@@ -2,6 +2,7 @@ package dev.dueley.fabric.menu;
 
 import dev.dueley.fabric.GameManager;
 import dev.dueley.fabric.GoodStructure;
+import dev.dueley.fabric.MatchMode;
 import dev.dueley.fabric.Msg;
 import eu.pb4.sgui.api.ClickType;
 import eu.pb4.sgui.api.containerwrappers.AbstractWrapperMenu;
@@ -32,6 +33,7 @@ import java.util.SequencedSet;
 public final class SeedMenu extends SimpleGui {
     public enum Page { MAIN, GOOD }
 
+    public static final int SLOT_MODE = 4;
     public static final int SLOT_RANDOM = 11;
     public static final int SLOT_GOOD = 13;
     public static final int SLOT_CUSTOM = 15;
@@ -56,14 +58,20 @@ public final class SeedMenu extends SimpleGui {
         return page;
     }
 
+    /** The seed menu page this player has open, or null. */
+    public static Page openPage(ServerPlayer p) {
+        return p.containerMenu instanceof AbstractWrapperMenu m && m.getBackingGui() instanceof SeedMenu menu ? menu.page() : null;
+    }
+
     /** Is one of the seed menus open for this player? */
     public static boolean isOpen(ServerPlayer p) {
         return p.containerMenu instanceof AbstractWrapperMenu m && m.getBackingGui() instanceof SeedMenu;
     }
 
-    public static SeedMenu main(GameManager game, ServerPlayer player, String playersLine, int gatherMinutes) {
+    public static SeedMenu main(GameManager game, ServerPlayer player, String playersLine, int gatherMinutes, MatchMode mode) {
         SeedMenu menu = new SeedMenu(game, player, Page.MAIN, Msg.mm("<dark_gray>Dueley » </dark_gray><black>Choose a Seed"));
         menu.fill(Items.STAINED_GLASS_PANE.pick(DyeColor.BLACK));
+        menu.setSlot(SLOT_MODE, modeItem(mode));
         menu.setSlot(SLOT_RANDOM, item(Items.WHEAT_SEEDS, "<yellow><b>Random Seed",
                 "<gray>A completely random world.",
                 "",
@@ -84,11 +92,34 @@ public final class SeedMenu extends SimpleGui {
                 "<green>▶ Click to enter a seed"));
         menu.setSlot(SLOT_INFO, item(Items.CLOCK, "<gold><b>How it works",
                 "<gray>Players: " + playersLine,
+                "<gray>Mode: " + mode.color() + mode.displayName(),
                 "<gray>Each player gets <white>their own world</white>",
                 "<gray>with the <white>same seed</white>.",
                 "<gray>You have <white>" + gatherMinutes + " minutes</white> to get gear,",
                 "<gray>then you <red>fight</red> in a shrinking arena!"));
         return menu;
+    }
+
+    /** The mode toggle: shows the current mode, a click switches to the other one. */
+    private static ItemStack modeItem(MatchMode mode) {
+        if (mode == MatchMode.HOPLITIFIED) {
+            return item(Items.IRON_PICKAXE, "<gold><b>Mode: Hoplitified",
+                    "<gray>Everyone starts with a kit:",
+                    "<dark_gray> • <white>Stone sword, pickaxe and axe",
+                    "<dark_gray> • <aqua>Trapper's Shovel <gray>(gravel → flint)",
+                    "<dark_gray> • <white>64 Steak",
+                    "<dark_gray> • <white>16 Oak Logs",
+                    "<gray>Craftable Hoplite items:",
+                    "<dark_gray> • <gold>Smelter's Pickaxe <gray>(iron pickaxe + furnace)",
+                    "<dark_gray> • <green>Lumberjack's Axe <gray>(iron axe + log)",
+                    "",
+                    "<yellow>▶ Click to switch to Vanilla");
+        }
+        return item(Items.GRASS_BLOCK, "<green><b>Mode: Vanilla",
+                "<gray>A normal match: everyone starts",
+                "<gray>with nothing and gathers it all.",
+                "",
+                "<yellow>▶ Click to switch to Hoplitified");
     }
 
     public static SeedMenu good(GameManager game, ServerPlayer player) {

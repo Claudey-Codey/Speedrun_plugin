@@ -30,6 +30,7 @@ public final class DueleyMod implements ModInitializer {
 
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> DueleyCommand.register(dispatcher));
         GameListener.register();
+        Hoplite.register();
 
         ServerTickEvents.START_SERVER_TICK.register(server -> {
             if (scheduler != null) {

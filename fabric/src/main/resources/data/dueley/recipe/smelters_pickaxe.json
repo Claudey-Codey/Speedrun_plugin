@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_pickaxe",
+    "minecraft:furnace"
+  ],
+  "result": {
+    "id": "minecraft:iron_pickaxe",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Smelter's Pickaxe",
+        "color": "gold",
+        "bold": true,
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Mined ores drop already smelted:",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "ingots and netherite scrap.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "dueley_hoplite_item": "smelters_pickaxe"
+      }
+    }
+  }
+}

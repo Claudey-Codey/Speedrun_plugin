@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:iron_axe",
+    "#minecraft:logs"
+  ],
+  "result": {
+    "id": "minecraft:iron_axe",
+    "components": {
+      "minecraft:custom_name": {
+        "text": "Lumberjack's Axe",
+        "color": "green",
+        "bold": true,
+        "italic": false
+      },
+      "minecraft:lore": [
+        {
+          "text": "Breaks the whole tree at once.",
+          "color": "gray",
+          "italic": false
+        },
+        {
+          "text": "Sneak to break a single log.",
+          "color": "gray",
+          "italic": false
+        }
+      ],
+      "minecraft:custom_data": {
+        "dueley_hoplite_item": "lumberjacks_axe"
+      }
+    }
+  }
+}

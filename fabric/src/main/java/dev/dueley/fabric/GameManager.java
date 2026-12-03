@@ -90,6 +90,11 @@ public final class GameManager {
     private Vec3 structureSpot; // world-less x/y/z, same in every copy of the seed
     private double structureDistance;
     private Vec3 spawnOverride; // world-less; set when the spawn was moved closer to the structure
+    /**
+     * Vanilla or Hoplitified, toggled in the seed menu. One shared setting that can only change in LOBBY, so it is
+     * constant for a whole match; kept for the next match too (back to Vanilla only when the server restarts).
+     */
+    private MatchMode matchMode = MatchMode.VANILLA;
 
     // generation
     private Scheduler.Task generationTask;
@@ -335,7 +340,28 @@ public final class GameManager {
                 : lobby.size() >= 2
                 ? "<white>" + name(lobby.get(0)) + " <red>vs</red> " + name(lobby.get(1))
                 : "<white>" + lobby.size();
-        SeedMenu.main(this, p, line, gatherMinutes).open();
+        SeedMenu.main(this, p, line, gatherMinutes, matchMode).open();
+    }
+
+    public MatchMode matchMode() {
+        return matchMode;
+    }
+
+    /** The mode toggle in the seed menu: switch Vanilla ↔ Hoplitified for the upcoming match. */
+    public void toggleMatchMode(ServerPlayer p) {
+        if (state != GameState.LOBBY) {
+            Msg.send(p, "<red>A game is already running.");
+            return;
+        }
+        matchMode = matchMode.other();
+        Msg.sound(p, SoundEvents.UI_BUTTON_CLICK, 1f, 1f);
+        Msg.broadcast("<white>" + name(p) + "</white> <gray>switched the mode to " + matchMode.color() + "<b>" + matchMode.displayName() + "</b><gray>.");
+        // everyone who has the main page open sees the new mode
+        for (ServerPlayer other : online()) {
+            if (SeedMenu.openPage(other) == SeedMenu.Page.MAIN) {
+                openMainMenu(other);
+            }
+        }
     }
 
     public void openGoodMenu(ServerPlayer p) {
@@ -685,7 +711,7 @@ public final class GameManager {
         }
         String seedText = Long.toString(seed);
         Msg.broadcast("<gray>Seed: <click:copy_to_clipboard:'" + seedText + "'><hover:show_text:'<gray>Click to copy'><aqua><u>"
-                + seedText + "</u></aqua></hover></click> <dark_gray>(" + seedMode.displayName() + ")");
+                + seedText + "</u></aqua></hover></click> <dark_gray>(" + seedMode.displayName() + ")</dark_gray> <dark_gray>|</dark_gray> " + modeText());
         if (structureSpot != null) {
             Msg.broadcast("<gold>Follow your compass to the <white>" + goodStructure.displayName() + "</white>!");
         }
@@ -702,9 +728,22 @@ public final class GameManager {
         p.getEnderChestInventory().clearContent();
         p.setRespawnPosition(null, false);
         worlds.safeSpawn(w).teleport(p);
+        if (matchMode == MatchMode.HOPLITIFIED) {
+            // starting kit first, in hotbar order, so the compass lands after it
+            List<ItemStack> kit = Hoplite.kit(server.registryAccess());
+            for (int i = 0; i < kit.size(); i++) {
+                p.getInventory().setItem(i, kit.get(i));
+            }
+            p.awardRecipesByKey(Hoplite.RECIPES);
+        }
         if (structureSpot != null) {
             p.getInventory().add(trackerCompass(w));
         }
+    }
+
+    /** "Mode: Hoplitified" in the mode's colour, for chat and /dueley info. */
+    private String modeText() {
+        return "<gray>Mode: " + matchMode.color() + matchMode.displayName();
     }
 
     private ItemStack trackerCompass(ServerLevel w) {
@@ -1207,6 +1246,7 @@ public final class GameManager {
     public String describe() {
         StringBuilder sb = new StringBuilder("<gray>State: <white>" + state);
         sb.append("\n<gray>Mode: <white>").append(solo ? "Solo practice" : "1v1");
+        sb.append("\n<gray>Game mode: ").append(matchMode.color()).append(matchMode.displayName());
         if (state != GameState.LOBBY) {
             sb.append("\n<gray>Seed: <white>").append(seed).append(" <dark_gray>(").append(seedMode == null ? "?" : seedMode.displayName()).append(")");
             sb.append("\n<gray>Players: <white>").append(String.join(" vs ", participants.stream()

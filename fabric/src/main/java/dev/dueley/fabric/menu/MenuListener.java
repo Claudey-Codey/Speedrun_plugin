@@ -15,6 +15,7 @@ public final class MenuListener {
     static void onClick(GameManager game, SeedMenu menu, ServerPlayer p, int slot) {
         if (menu.page() == SeedMenu.Page.MAIN) {
             switch (slot) {
+                case SeedMenu.SLOT_MODE -> game.toggleMatchMode(p);
                 case SeedMenu.SLOT_RANDOM -> game.chooseRandom(p);
                 case SeedMenu.SLOT_GOOD -> game.openGoodMenu(p);
                 case SeedMenu.SLOT_CUSTOM -> game.chooseCustom(p);

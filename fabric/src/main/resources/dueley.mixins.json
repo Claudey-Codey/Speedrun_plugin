@@ -5,6 +5,7 @@
 	"mixins": [
 		"AbstractContainerMenuMixin",
 		"BaseFireBlockMixin",
+		"BlockMixin",
 		"EndPortalBlockMixin",
 		"FoodDataAccessor",
 		"FoodDataMixin",
@@ -14,7 +15,8 @@
 		"PlayerListMixin",
 		"ServerGamePacketListenerImplMixin",
 		"ServerLevelMixin",
-		"ServerPlayerMixin"
+		"ServerPlayerMixin",
+		"ShapelessRecipeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
