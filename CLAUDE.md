@@ -4,7 +4,7 @@ Dueley is Tuni's 1v1 Minecraft gear-race plugin: two players get their own copy 
 
 Stack decision: Paper plugin for Minecraft **26.2** (Java 25, Maven, `paper-api` 26.2). Gameplay and commands: `README.md`. Code lives in `src/main/java/dev/dueley/` (`GameManager` runs the match; `world/` makes the lobby, game worlds and arena; `menu/` is the seed selection screen).
 
-There is also a **Fabric mod** version in `fabric/` (Gradle + Loom, Fabric API, Fantasy, sgui; server-side only so joining players need no mods). The Paper plugin is the source of truth: any gameplay change must be made in both and keep them behaving the same (known differences are listed in `fabric/README.md`).
+There is also a **Fabric mod** version in `fabric/` (Gradle + Loom, Fabric API, Fantasy, sgui; server-side only so joining players need no mods). The Paper plugin and the mod should behave the same (known platform differences are listed in `fabric/README.md`). Tuni may ask for a change in the mod only: then the mod is ahead, and every such change gets an entry in `docs/PLUGIN_PORT_LOG.md` with everything needed to port it to the plugin later. When one is ported, move its entry to the log's Ported section.
 
 Idea board: `docs/IDEAS.md`. Whenever Tuni mentions an idea or asks to save one, add it there (one line), keep the Next up / Ideas / Done sections current, and commit it.
 
