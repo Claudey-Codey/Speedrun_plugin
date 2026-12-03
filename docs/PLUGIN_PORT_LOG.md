@@ -13,6 +13,9 @@ When an entry is ported to the plugin, move it to **Ported** below with the date
 
 **Status:** not ported (Fabric mod only).
 
+- 2026-12-03: recipes changed to Hoplite's real shaped recipes (the first version had shapeless placeholders:
+  iron pickaxe + furnace, iron axe + log).
+
 A second game mode next to the normal ("Vanilla") one: a starting kit with a special shovel, and two craftable special
 tools with abilities. Worlds and everything else are unchanged.
 
@@ -38,8 +41,8 @@ tools with abilities. Worlds and everything else are unchanged.
     <dark_gray> • <white>64 Steak
     <dark_gray> • <white>16 Oak Logs
     <gray>Craftable Hoplite items:
-    <dark_gray> • <gold>Smelter's Pickaxe <gray>(iron pickaxe + furnace)
-    <dark_gray> • <green>Lumberjack's Axe <gray>(iron axe + log)
+    <dark_gray> • <gold>Smelter's Pickaxe <gray>(raw iron + coal)
+    <dark_gray> • <green>Lumberjack's Axe <gray>(flint + iron)
     (empty line)
     <yellow>▶ Click to switch to Vanilla
     ```
@@ -75,13 +78,21 @@ Names are bold + coloured + not italic; lore lines grey + not italic.
 | id | Base | Name | Lore | Enchants | How to get |
 |---|---|---|---|---|---|
 | `trappers_shovel` | `DIAMOND_SHOVEL` | `<aqua><b>Trapper's Shovel` | `Gravel you mine with it` / `always drops flint.` | Efficiency V, Unbreaking X (unsafe level, `addUnsafeEnchantment`) | starting kit only, not craftable |
-| `smelters_pickaxe` | `IRON_PICKAXE` | `<gold><b>Smelter's Pickaxe` | `Mined ores drop already smelted:` / `ingots and netherite scrap.` | none | shapeless: iron pickaxe + furnace |
-| `lumberjacks_axe` | `IRON_AXE` | `<green><b>Lumberjack's Axe` | `Breaks the whole tree at once.` / `Sneak to break a single log.` | none | shapeless: iron axe + any `#minecraft:logs` (Paper: `RecipeChoice.MaterialChoice(Tag.LOGS)`) |
+| `smelters_pickaxe` | `IRON_PICKAXE` | `<gold><b>Smelter's Pickaxe` | `Mined ores drop already smelted:` / `ingots and netherite scrap.` | none | shaped, see below |
+| `lumberjacks_axe` | `IRON_AXE` | `<green><b>Lumberjack's Axe` | `Breaks the whole tree at once.` / `Sneak to break a single log.` | none | shaped, see below |
 
-- Recipe keys: `dueley:smelters_pickaxe`, `dueley:lumberjacks_axe` (there is **no** Trapper's Shovel recipe). The
-  ingredient tool may be damaged; the result is always a fresh tool.
+- Recipes (both shaped 3x3, `_` = empty; mirrored also works, as with every vanilla shaped recipe):
+  ```
+  Smelter's Pickaxe:        Lumberjack's Axe:
+  raw_iron raw_iron raw_iron  flint iron_ingot iron_ingot
+  coal     stick    coal      _     stick      iron_ingot
+  _        stick    _         _     stick      _
+  ```
+  Plain `coal` (not charcoal) and `iron_ingot`. Neither pattern overlaps a vanilla recipe (the vanilla iron axe needs
+  the flint corner empty, the vanilla iron pickaxe uses ingots, not raw iron).
+- Recipe keys: `dueley:smelters_pickaxe`, `dueley:lumberjacks_axe` (there is **no** Trapper's Shovel recipe).
 - Recipes only work while a Hoplitified match is in COUNTDOWN, GATHER or FIGHT; otherwise the result is empty.
-  Vanilla recipes are not affected (e.g. two iron pickaxes still repair).
+  Vanilla recipes are not affected (the vanilla iron pickaxe and iron axe still craft plain tools, everywhere).
 - Abilities work for players in **survival** (not creative; Fabric checks `GameType.SURVIVAL`), wherever they are.
   - **Trapper's Shovel**: gravel mined with it drops exactly 1 flint (instead of gravel/flint chance), even with Silk
     Touch or Fortune.
@@ -107,7 +118,7 @@ Names are bold + coloured + not italic; lore lines grey + not italic.
   `PlayerBlockBreakEvents.AFTER` and `ServerPlayerGameMode#destroyBlock`).
 - `fabric/src/main/java/dev/dueley/fabric/mixin/BlockMixin.java` (new): changes the result of `Block.getDrops(state,
   level, pos, blockEntity, entity, tool)` (what `playerDestroy` drops).
-- `fabric/src/main/java/dev/dueley/fabric/mixin/ShapelessRecipeMixin.java` (new): `ShapelessRecipe#matches` returns
+- `fabric/src/main/java/dev/dueley/fabric/mixin/ShapedRecipeMixin.java` (new): `ShapedRecipe#matches` returns
   false for recipes whose result carries the marker unless `craftingAllowed()`.
 - `fabric/src/main/resources/data/dueley/recipe/smelters_pickaxe.json`, `lumberjacks_axe.json` (new): the recipes, with
   the result's name, lore and marker as item components.
@@ -123,9 +134,9 @@ Names are bold + coloured + not italic; lore lines grey + not italic.
   kit in `placeParticipantAtSpawn` (line ~682) before `p.getInventory().addItem(trackerCompass(w))`; mode text in the
   seed broadcast in `finishGeneration` (line ~673) and in `describe()` (line ~1180).
 - `SeedMenu.main(...)`: `inv.setItem(4, modeItem(mode))`; `MenuListener`: slot 4 on the MAIN page → toggle.
-- Recipes: `Bukkit.addRecipe(new ShapelessRecipe(new NamespacedKey(plugin, "smelters_pickaxe"), result)` with
-  `addIngredient(Material.IRON_PICKAXE)` + `addIngredient(Material.FURNACE)`, and for the axe
-  `addIngredient(Material.IRON_AXE)` + `addIngredient(new RecipeChoice.MaterialChoice(Tag.LOGS))`, in `onEnable`.
+- Recipes: `Bukkit.addRecipe(new ShapedRecipe(new NamespacedKey(plugin, "smelters_pickaxe"), result)` with
+  `shape("RRR", "CSC", " S ")`, `setIngredient('R', Material.RAW_IRON)`, `'C'` → `COAL`, `'S'` → `STICK`; for the axe
+  `shape("FII", " SI", " S ")`, `'F'` → `FLINT`, `'I'` → `IRON_INGOT`, `'S'` → `STICK`. Register in `onEnable`.
   Build the results with Adventure names (`Msg.item(...)`-style, italic false), lore and the PDC marker.
 - Gate: `PrepareItemCraftEvent` → if the recipe is a `Keyed` with namespace `dueley` and the game is not a Hoplitified
   match in COUNTDOWN/GATHER/FIGHT, `e.getInventory().setResult(null)`. (Crafters: `CrafterCraftEvent`, cancel too.)
@@ -142,8 +153,6 @@ Names are bold + coloured + not italic; lore lines grey + not italic.
 
 #### Open points
 
-- **Real recipes unknown**: the Smelter's Pickaxe and Lumberjack's Axe recipes are placeholders until we get Hoplite's
-  real recipes (also on the idea board).
 - Ancient debris → netherite scrap is in the Smelter map as specified, but the Smelter's Pickaxe is iron and an iron
   pickaxe can't mine ancient debris, so it never triggers. Decide whether that's fine.
 - The Lumberjack's Axe doesn't distinguish natural trees from placed logs (by design for now).

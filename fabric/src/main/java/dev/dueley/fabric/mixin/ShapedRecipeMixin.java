@@ -3,7 +3,7 @@ package dev.dueley.fabric.mixin;
 import dev.dueley.fabric.Hoplite;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.ShapelessRecipe;
+import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,10 +14,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The Hoplite recipes (data/dueley/recipe, recognised by the marker on their result) only match during a Hoplitified
- * match; otherwise the crafting result stays empty. Recipes are only matched on the server.
+ * match; otherwise the crafting result stays empty. Vanilla shaped recipes (no marker) are never touched, and no vanilla
+ * recipe uses the Hoplite patterns, so a gated-off Hoplite grid simply crafts nothing. Recipes are only matched on the
+ * server.
  */
-@Mixin(ShapelessRecipe.class)
-public abstract class ShapelessRecipeMixin {
+@Mixin(ShapedRecipe.class)
+public abstract class ShapedRecipeMixin {
     @Shadow
     @Final
     private ItemStackTemplate result;

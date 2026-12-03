@@ -56,12 +56,13 @@ No custom textures.
 | Item | How to get it | Ability |
 |---|---|---|
 | **Trapper's Shovel** (aqua; diamond shovel, Efficiency V, Unbreaking X) | starting kit (not craftable) | Gravel mined with it always drops 1 flint |
-| **Smelter's Pickaxe** (gold; iron pickaxe) | craft: iron pickaxe + furnace (shapeless) | Mined ores drop smelted: raw iron/gold/copper (and the ore blocks themselves with Silk Touch, deepslate and nether gold ore included) become ingots; Fortune counts are kept. (Ancient debris → netherite scrap is in the list too, but an iron pickaxe can't mine ancient debris, so it never happens.) Anything else (gold nuggets, coal, sand, ...) drops normally |
-| **Lumberjack's Axe** (green; iron axe) | craft: iron axe + any log or stem (shapeless) | Breaking a log also breaks every log touching it (also diagonally, any wood type), up to 128, with normal drops. Each extra log costs 1 durability (Unbreaking applies); it stops before the axe would break. Sneak to break a single log |
+| **Smelter's Pickaxe** (gold; iron pickaxe) | craft (shaped): `raw iron, raw iron, raw iron` / `coal, stick, coal` / `-, stick, -` | Mined ores drop smelted: raw iron/gold/copper (and the ore blocks themselves with Silk Touch, deepslate and nether gold ore included) become ingots; Fortune counts are kept. (Ancient debris → netherite scrap is in the list too, but an iron pickaxe can't mine ancient debris, so it never happens.) Anything else (gold nuggets, coal, sand, ...) drops normally |
+| **Lumberjack's Axe** (green; iron axe) | craft (shaped): `flint, iron ingot, iron ingot` / `-, stick, iron ingot` / `-, stick, -` | Breaking a log also breaks every log touching it (also diagonally, any wood type), up to 128, with normal drops. Each extra log costs 1 durability (Unbreaking applies); it stops before the axe would break. Sneak to break a single log |
 
 The recipes only work during a Hoplitified match (countdown, gather and fight); otherwise the crafting result stays
-empty. The ingredient tool may be damaged; the result is a new tool. The abilities work in survival mode wherever the
-player is (not in creative). The recipes are placeholders until we know Hoplite's real ones.
+empty. They are Hoplite's real recipes; like every vanilla shaped recipe they also work mirrored. The vanilla iron
+pickaxe and iron axe recipes are unaffected. The abilities work in survival mode wherever the player is (not in
+creative).
 
 They are plain vanilla data (a recipe JSON with item components in `data/dueley/recipe/`), so vanilla clients see the
 items and the recipes in their recipe book without any mod.
@@ -123,7 +124,7 @@ Code layout mirrors the plugin: `GameManager` (the match), `GameListener` (event
 (`WorldService`, `ArenaGenerator`), `menu/` (`SeedMenu`, `MenuListener`). `mixin/` holds the few hooks Fabric API has no
 event for; all of them only act on the server. Mod only so far: `MatchMode` and `Hoplite` (Hoplitified mode: kit, recipe
 gate, abilities), the recipes in `src/main/resources/data/dueley/recipe/`, and `BlockMixin` (drops) /
-`ShapelessRecipeMixin` (recipe gate).
+`ShapedRecipeMixin` (recipe gate).
 
 ## Differences from the Paper plugin
 

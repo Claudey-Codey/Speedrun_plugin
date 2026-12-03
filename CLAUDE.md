@@ -23,3 +23,5 @@ Subagent model selection:
 ## Testing
 
 Build with `mvn package` (needs Java 25). Fabric mod: `cd fabric && ./gradlew build` with `JAVA_HOME` pointing to Java 25. Test on a real Paper 26.2 server: drop `target/Dueley-*.jar` into `plugins/`, use offline mode + RCON, and drive two players with bots. Admin shortcuts: `/dueley time <seconds>` skips the gather phase, `/dueley stop` aborts a game. When teleporting players from the console, use `execute in <world>` or `execute as <player> at @s`; a bare console `/tp` sends them to the default world.
+
+Test setup tips: Java 25 isn't preinstalled in cloud sessions (install a JDK 25, e.g. to `/opt/jdk-25`). Bots: mineflayer only knows up to 26.1, but runs on 26.2 with `MC_PROTO=776 node ...`. Fabric test server: start it with `java -Dfabric.gameJarPath=server.jar -jar .fabric/server/fabric-loader-server-*.jar nogui` (the normal launcher needs launchermeta.mojang.com; Loom caches the server jar in `~/.gradle/caches/fabric-loom/26.2/`). Screenshots: Loom's `runClient` dev client (offline) works under Xvfb with Mesa llvmpipe, driven with xdotool.

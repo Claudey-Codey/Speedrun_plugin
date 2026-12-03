@@ -4,7 +4,6 @@
 - In-game test of the Fabric mod in singleplayer / with Essential (Tuni)
 - Full 2-player test of the Paper plugin on 26.2 (bots now work: mineflayer with the protocol patched to 776)
 - Port Hoplitified mode to the Paper plugin
-- Use Hoplite's real recipes for Smelter's Pickaxe and Lumberjack's Axe
 
 ## Ideas
 

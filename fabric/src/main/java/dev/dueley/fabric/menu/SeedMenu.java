@@ -110,8 +110,8 @@ public final class SeedMenu extends SimpleGui {
                     "<dark_gray> • <white>64 Steak",
                     "<dark_gray> • <white>16 Oak Logs",
                     "<gray>Craftable Hoplite items:",
-                    "<dark_gray> • <gold>Smelter's Pickaxe <gray>(iron pickaxe + furnace)",
-                    "<dark_gray> • <green>Lumberjack's Axe <gray>(iron axe + log)",
+                    "<dark_gray> • <gold>Smelter's Pickaxe <gray>(raw iron + coal)",
+                    "<dark_gray> • <green>Lumberjack's Axe <gray>(flint + iron)",
                     "",
                     "<yellow>▶ Click to switch to Vanilla");
         }

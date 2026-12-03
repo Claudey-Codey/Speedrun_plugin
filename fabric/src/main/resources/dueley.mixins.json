@@ -16,7 +16,7 @@
 		"ServerGamePacketListenerImplMixin",
 		"ServerLevelMixin",
 		"ServerPlayerMixin",
-		"ShapelessRecipeMixin"
+		"ShapedRecipeMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
